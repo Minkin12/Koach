@@ -1,0 +1,11 @@
+.git
+.env
+data/
+imports/
+**/node_modules
+**/target
+frontend/dist
+frontend/.angular
+*.dump
+.idea
+.vscode
