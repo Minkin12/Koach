@@ -1,8 +1,9 @@
 package dev.minkin.koach.ingest;
 
-import dev.minkin.koach.health.repository.types.RawEvent;
+import tools.jackson.databind.ObjectMapper;
 
 public interface RawEventHandler {
-    String source();
+    ExternalSource source();
+    ObjectMapper objectMapper = new ObjectMapper();
     void handle(RawEvent rawEvent);
 }

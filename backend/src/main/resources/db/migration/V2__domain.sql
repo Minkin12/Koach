@@ -9,14 +9,19 @@ CREATE TABLE sample
     PRIMARY KEY (metric, ts, source)  -- also serves (metric, ts) range queries
 );
 
-CREATE TABLE sleep_segment
+CREATE TABLE sleep_night
 (
-    source   text        NOT NULL,
-    start_at timestamptz NOT NULL,
-    end_at   timestamptz NOT NULL,
-    stage    text        NOT NULL CHECK (stage IN ('in_bed', 'awake', 'core', 'deep', 'rem', 'asleep')),
-    PRIMARY KEY (source, start_at, stage),
-    CHECK (end_at > start_at)
+    night        date PRIMARY KEY, -- the date HAE assigns (wake-up day)
+    source       text NOT NULL,
+    sleep_start  timestamptz,
+    sleep_end    timestamptz,
+    in_bed_start timestamptz,
+    in_bed_end   timestamptz,
+    total_h      numeric(4, 2),
+    core_h       numeric(4, 2),
+    deep_h       numeric(4, 2),
+    rem_h        numeric(4, 2),
+    awake_h      numeric(4, 2)
 );
 
 CREATE TABLE exercise
@@ -28,16 +33,17 @@ CREATE TABLE exercise
 
 CREATE TABLE workout
 (
-    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    source      text        NOT NULL, -- 'liftosaur', 'apple_watch'
-    external_id text        NOT NULL, -- Liftosaur history id, Apple workout UUID
-    started_at  timestamptz NOT NULL,
-    ended_at    timestamptz,
-    type        text        NOT NULL, -- 'strength', 'walking', ...
-    program     text,
-    day_name    text,
-    energy_kcal numeric(7, 1),
-    avg_hr_bpm  numeric(5, 1),
+    id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    source       text        NOT NULL, -- 'liftosaur', 'apple_watch'
+    external_id  text        NOT NULL, -- Liftosaur history id, Apple workout UUID
+    started_at   timestamptz NOT NULL,
+    ended_at     timestamptz,
+    type         text        NOT NULL, -- 'strength', 'walking', ...
+    program      text,
+    day_name     text,
+    effort_score numeric(4, 1) CHECK (effort_score BETWEEN 0 AND 10),
+    energy_kcal  numeric(7, 1),
+    avg_hr_bpm   numeric(5, 1),
     UNIQUE (source, external_id)
 );
 CREATE INDEX workout_started ON workout (started_at);

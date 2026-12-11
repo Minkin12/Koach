@@ -1,0 +1,131 @@
+package dev.minkin.koach.ingest.hae;
+
+import dev.minkin.koach.activity.WorkoutWriter;
+import dev.minkin.koach.health.SampleWriter;
+import dev.minkin.koach.health.SleepWriter;
+import dev.minkin.koach.ingest.*;
+import dev.minkin.koach.ingest.hae.types.*;
+import dev.minkin.koach.metrics.types.SleepNight;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+class HaeEventHandler implements RawEventHandler {
+
+    private static final DateTimeFormatter HAE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z");
+
+    private final ObjectMapper objectMapper;
+    private final SampleWriter samples;      // health module
+    private final SleepWriter sleep;         // health module
+    private final WorkoutWriter workouts;    // lifting/activity module
+
+    @Override
+    public ExternalSource source() {
+        return ExternalSource.HEALTH_AUTO_EXPORT;
+    }
+
+    @Override
+    public void handle(RawEvent event) {
+        HaePayload payload = objectMapper.readValue(event.payload(), HaePayload.class);
+        switch (event.kind()) {
+//            case METRICS -> handleMetrics(payload.data().metrics());
+            case WORKOUTS -> handleWorkouts(payload.data().workouts());
+            default -> throw new IllegalArgumentException("Unsupported kind " + event.kind());
+        }
+    }
+
+    // ---------- metrics ----------
+
+    private void handleMetrics(List<Metric> metrics) {
+        List<Sample> batch = new ArrayList<>();
+        for (Metric metric : metrics) {
+            if ("sleep_analysis".equals(metric.name())) {
+                List<SleepSummary> nights = objectMapper.convertValue(metric.data(), new TypeReference<>() {});
+//                nights.forEach(n -> sleep.upsert(toSleepNight(n)));
+                continue;
+            }
+            MetricMapping mapping = HaeMetrics.MAPPINGS.get(metric.name());
+            if (mapping == null) {
+                continue;                                   // a metric Koach doesn't use (yet)
+            }
+            mapping.requireUnits(metric.units());           // fail loudly if units ever change
+            List<DataPoint> points = objectMapper.convertValue(metric.data(), new TypeReference<>() {});
+            for (DataPoint p : points) {
+                Double value = p.qty() != null ? p.qty() : p.avg();   // heart rate uses Avg
+                if (value == null) {
+                    continue;
+                }
+                batch.add(Sample.at(
+                        mapping.metric(),
+                        toInstant(p.date()),
+                        mapping.convert(value),
+                        HaeSources.canonical(p.source())));
+            }
+        }
+//        samples.insertAll(batch);                           // batchUpdate, ON CONFLICT DO NOTHING
+    }
+
+    // ---------- workouts ----------
+
+    private void handleWorkouts(List<Workout> list) {
+        for (Workout w : list) {
+            if (w.source() != null && HaeSources.canonical(w.source().name()) == DeviceSource.LIFTOSAUR) {
+                continue;                                   // Liftosaur's API has the real sets
+            }
+            workouts.upsert(new WorkoutRecord(
+                    "apple_watch",
+                    w.id(),
+                    toInstant(w.start()),
+                    toInstant(w.end()),
+                    w.name(),
+                    null, // No program in apple watch data, only in Liftosaur
+                    null, // No day name in apple watch data, only in Liftosaur
+                    qty(w.effortScore()),
+                    qty(w.activeEnergyBurned()),
+                    qty(w.avgHeartRate())));
+        }
+
+
+    }
+
+    // ---------- helpers ----------
+
+    private static Instant toInstant(String haeDate) {
+        return OffsetDateTime.parse(haeDate, HAE_TIME).toInstant();
+    }
+
+    private static LocalDate toLocalDate(String haeDate) {
+        return OffsetDateTime.parse(haeDate, HAE_TIME).toLocalDate();
+    }
+
+    private static Double qty(Quantity q) {
+        return q == null ? null : q.qty();
+    }
+
+    private SleepNight toSleepNight(SleepSummary s) {
+        return new SleepNight(
+                toLocalDate(s.date()),
+                HaeSources.canonical(s.source()),
+                toInstant(s.sleepStart()),
+                toInstant(s.sleepEnd()),
+                toInstant(s.inBedStart()),
+                toInstant(s.inBedEnd()),
+                s.totalSleep(),
+                s.core(),
+                s.deep(),
+                s.rem(),
+                s.awake());
+    }
+}
