@@ -15,7 +15,7 @@ class LocalJobLock implements JobLock {
     private final ConcurrentMap<String, ReentrantLock> locks = new ConcurrentHashMap<>();
 
     @Override
-    public boolean runExclusive(String name, Duration maxDuration, Runnable task) {
+    public boolean runExclusive(String name, Runnable task) {
         ReentrantLock lock = locks.computeIfAbsent(name, n -> new ReentrantLock());
         if (!lock.tryLock()) {
             return false;

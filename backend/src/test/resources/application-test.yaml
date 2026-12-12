@@ -1,0 +1,7 @@
+koach:
+  ingest-token: test-token
+  timezone: America/New_York
+
+logging:
+  level:
+    dev.minkin.koach: info

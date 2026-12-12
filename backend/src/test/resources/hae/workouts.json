@@ -1,0 +1,53 @@
+{
+  "data": {
+    "workouts": [
+      {
+        "id": "BFB238E7-266E-4FD4-B709-0175800ADC91",
+        "name": "Outdoor Walk",
+        "start": "2026-12-09 12:16:06 -0500",
+        "end": "2026-12-09 13:01:14 -0500",
+        "duration": 2708.3609259128571,
+        "location": "Outdoor",
+        "isIndoor": false,
+        "source": { "name": "Test’s Apple Watch", "identifier": "com.apple.health.TEST-1" },
+        "activeEnergyBurned": { "qty": 171.84000000000029, "units": "kcal" },
+        "totalEnergy": { "qty": 266.04870150538386, "units": "kcal" },
+        "distance": { "qty": 1.5983012041169347, "units": "mi" },
+        "avgHeartRate": { "qty": 119.89667768129306, "units": "count/min" },
+        "maxHeartRate": { "qty": 144, "units": "count/min" },
+        "effortScore": { "qty": 3, "units": "appleEffortScore" },
+        "intensity": { "qty": 3.6481607031980308, "units": "kcal/hr·kg" },
+        "heartRateData": [
+          { "date": "2026-12-09 12:16:00 -0500", "Min": 94, "Avg": 106.8, "Max": 119, "units": "count/min", "source": "Bluetooth Device | Test’s Apple Watch" },
+          { "date": "2026-12-09 12:17:00 -0500", "Min": 117, "Avg": 119, "Max": 121, "units": "count/min", "source": "Bluetooth Device" }
+        ],
+        "splits": [ { "distanceType": "walkingRunning", "items": [] } ],
+        "metadata": { "HKTimeZone": "America/New_York" }
+      },
+      {
+        "id": "0CD7CAFB-E33A-40A2-BDBE-E1D9690EC662",
+        "name": "Elliptical",
+        "start": "2026-12-09 10:54:14 -0500",
+        "end": "2026-12-09 11:03:14 -0500",
+        "duration": 540.43317592144012,
+        "location": "Indoor",
+        "isIndoor": true,
+        "source": { "name": "Test’s Apple Watch", "identifier": "com.apple.health.TEST-1" },
+        "activeEnergyBurned": { "qty": 41.882646108557303, "units": "kcal" },
+        "avgHeartRate": { "qty": 91.771717171717171, "units": "count/min" },
+        "maxHeartRate": { "qty": 104, "units": "count/min" },
+        "effortScore": { "qty": 2, "units": "appleEffortScore" },
+        "heartRateData": []
+      },
+      {
+        "id": "LIFTOSAUR-SESSION-1",
+        "name": "Traditional Strength Training",
+        "start": "2026-12-09 18:00:00 -0500",
+        "end": "2026-12-09 19:05:00 -0500",
+        "duration": 3900,
+        "source": { "name": "Liftosaur", "identifier": "com.liftosaur" },
+        "activeEnergyBurned": { "qty": 250, "units": "kcal" }
+      }
+    ]
+  }
+}

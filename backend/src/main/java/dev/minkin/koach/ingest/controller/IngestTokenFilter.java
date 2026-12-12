@@ -1,4 +1,4 @@
-package dev.minkin.koach.ingest.web;
+package dev.minkin.koach.ingest.controller;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

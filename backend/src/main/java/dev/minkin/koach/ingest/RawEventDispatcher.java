@@ -21,7 +21,7 @@ class RawEventDispatcher {
     private static final int BATCH_SIZE = 100;
 
     public void processPending() {
-        jobLock.runExclusive("raw-event-dispatch", Duration.ofMinutes(10), this::drainBatch);
+        jobLock.runExclusive("raw-event-dispatch", this::drainBatch);
     }
 
     private void drainBatch() {

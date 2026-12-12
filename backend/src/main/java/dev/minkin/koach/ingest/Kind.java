@@ -2,7 +2,8 @@ package dev.minkin.koach.ingest;
 
 public enum Kind {
     METRICS("metrics"),
-    WORKOUTS("workouts");
+    WORKOUTS("workouts"),
+    HISTORY("history");
 
     private final String value;
 

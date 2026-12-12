@@ -1,0 +1,108 @@
+{
+  "data": {
+    "metrics": [
+      {
+        "name": "heart_rate",
+        "units": "count/min",
+        "data": [
+          { "date": "2026-12-10 00:04:00 -0500", "Min": 59, "Avg": 59, "Max": 59, "source": "Test’s Apple Watch" },
+          { "date": "2026-12-10 00:05:00 -0500", "Min": 58, "Avg": 60.5, "Max": 63, "source": "Test’s Apple Watch" },
+          { "date": "2026-12-10 00:06:00 -0500", "Min": 61, "Avg": 62, "Max": 64, "source": "Bluetooth Device | Test’s Apple Watch" },
+          { "date": "2026-12-10 00:06:00 -0500", "Min": 61, "Avg": 63, "Max": 65, "source": "Test’s Apple Watch" }
+        ]
+      },
+      {
+        "name": "heart_rate_variability",
+        "units": "ms",
+        "data": [
+          { "date": "2026-12-10 00:00:00 -0500", "qty": 54.33333206176758, "source": "Test’s Apple Watch" },
+          { "date": "2026-12-10 03:12:00 -0500", "qty": 61.2, "source": "Test’s Apple Watch" }
+        ]
+      },
+      {
+        "name": "resting_heart_rate",
+        "units": "count/min",
+        "data": [
+          { "date": "2026-12-10 00:04:00 -0500", "qty": 58, "source": "Test’s Apple Watch" }
+        ]
+      },
+      {
+        "name": "step_count",
+        "units": "count",
+        "data": [
+          { "date": "2026-12-10 06:55:00 -0500", "qty": 8.068431814625237, "source": "Test’s Apple Watch|Test’s iPhone (3)" },
+          { "date": "2026-12-10 06:56:00 -0500", "qty": 41, "source": "Test’s Apple Watch|Test’s iPhone (3)" },
+          { "date": "2026-12-10 06:57:00 -0500", "qty": 37.5, "source": "Test’s iPhone (3)" }
+        ]
+      },
+      {
+        "name": "active_energy",
+        "units": "kcal",
+        "data": [
+          { "date": "2026-12-10 00:16:00 -0500", "qty": 0.09181872917523497, "source": "Test’s Apple Watch" },
+          { "date": "2026-12-10 00:17:00 -0500", "qty": 0.12, "source": "Test’s Apple Watch" },
+          { "date": "2026-12-10 00:18:00 -0500", "qty": 0.15, "source": "Test’s Apple Watch" }
+        ]
+      },
+      {
+        "name": "dietary_energy",
+        "units": "kcal",
+        "data": [
+          { "date": "2026-12-10 08:15:00 -0500", "qty": 450, "source": "MyFitnessPal" },
+          { "date": "2026-12-10 12:39:00 -0500", "qty": 890, "source": "MyFitnessPal" }
+        ]
+      },
+      {
+        "name": "protein",
+        "units": "g",
+        "data": [
+          { "date": "2026-12-10 08:15:00 -0500", "qty": 32, "source": "MyFitnessPal" },
+          { "date": "2026-12-10 12:39:00 -0500", "qty": 69, "source": "MyFitnessPal" }
+        ]
+      },
+      {
+        "name": "apple_sleeping_wrist_temperature",
+        "units": "degF",
+        "data": [
+          { "date": "2026-12-09 21:45:00 -0500", "qty": 98.6, "source": "Test’s Apple Watch" }
+        ]
+      },
+      {
+        "name": "respiratory_rate",
+        "units": "count/min",
+        "data": [
+          { "date": "2026-12-10 00:12:00 -0500", "qty": 15, "source": "Test’s Apple Watch" },
+          { "date": "2026-12-10 00:13:00 -0500", "qty": 14.5, "source": "Test’s Apple Watch" }
+        ]
+      },
+      {
+        "name": "walking_speed",
+        "units": "mi/hr",
+        "data": [
+          { "date": "2026-12-10 07:00:00 -0500", "qty": 2.1, "source": "Test’s iPhone (3)" }
+        ]
+      },
+      {
+        "name": "sleep_analysis",
+        "units": "hr",
+        "data": [
+          {
+            "date": "2026-12-10 00:00:00 -0500",
+            "source": "Test’s Apple Watch",
+            "sleepStart": "2026-12-09 23:01:31 -0500",
+            "sleepEnd": "2026-12-10 06:52:10 -0500",
+            "inBedStart": "2026-12-09 23:01:31 -0500",
+            "inBedEnd": "2026-12-10 06:52:10 -0500",
+            "totalSleep": 7.818229479028119,
+            "core": 4.705858620040947,
+            "deep": 1.0125888503922358,
+            "rem": 2.0997820085949366,
+            "awake": 0.024898739722039966,
+            "asleep": 0,
+            "inBed": 0
+          }
+        ]
+      }
+    ]
+  }
+}

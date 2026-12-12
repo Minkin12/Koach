@@ -23,6 +23,7 @@ class SleepRepository {
                                                  in_bed_end,
                                                  total_h,
                                                  core_h,
+                                                 deep_h,
                                                  rem_h,
                                                  awake_h)
                           VALUES (:night,
@@ -33,6 +34,7 @@ class SleepRepository {
                                   :inBedEnd,
                                   :totalH,
                                   :coreH,
+                                  :deepH,
                                   :remH,
                                   :awakeH)
                         
@@ -44,6 +46,7 @@ class SleepRepository {
                             in_bed_end = EXCLUDED.in_bed_end,
                             total_h = EXCLUDED.total_h,
                             core_h = EXCLUDED.core_h,
+                            deep_h = EXCLUDED.deep_h,
                             rem_h = EXCLUDED.rem_h,
                             awake_h = EXCLUDED.awake_h
                         """)
@@ -55,6 +58,7 @@ class SleepRepository {
                 .param("inBedEnd", Jdbc.utc(sleepNight.inBedEnd()), Types.TIMESTAMP_WITH_TIMEZONE)
                 .param("totalH", sleepNight.totalH())
                 .param("coreH", sleepNight.coreH())
+                .param("deepH", sleepNight.deepH())
                 .param("remH", sleepNight.remH())
                 .param("awakeH", sleepNight.awakeH())
                 .update();

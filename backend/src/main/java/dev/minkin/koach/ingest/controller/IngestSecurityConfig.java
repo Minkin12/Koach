@@ -1,4 +1,4 @@
-package dev.minkin.koach.ingest.web;
+package dev.minkin.koach.ingest.controller;
 
 import dev.minkin.koach.configuration.KoachProperties;
 import org.springframework.context.annotation.Bean;

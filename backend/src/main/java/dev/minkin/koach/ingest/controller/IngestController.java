@@ -1,8 +1,9 @@
-package dev.minkin.koach.ingest.web;
+package dev.minkin.koach.ingest.controller;
 
 import dev.minkin.koach.ingest.IngestService;
 import dev.minkin.koach.ingest.Kind;
 import dev.minkin.koach.ingest.ExternalSource;
+import dev.minkin.koach.util.Hashing;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,10 +12,6 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 
 @RestController
 @RequestMapping("api/v1/ingest")
@@ -56,27 +53,11 @@ public class IngestController {
             return ResponseEntity.badRequest().body("Invalid JSON payload: " + e.getMessage());
         }
 
-        String payloadHash = sha256(healthData);
-//        Path dir = Path.of("captured");
-//        Files.createDirectories(dir);
-//        Files.write(dir.resolve(kind + "-" + Instant.now().toEpochMilli() + ".json"), healthData.getBytes());
-
+        String payloadHash = Hashing.sha256Hex(healthData);
         ingestService.store(ExternalSource.HEALTH_AUTO_EXPORT.getValue(), parsedKind.getValue(), healthData, payloadHash);
-
-
-
 //        log.debug("Health export received: {}", healthData);
 
 
         return ResponseEntity.accepted().build();
-    }
-
-    private String sha256(String value) {
-        try {
-            byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }
