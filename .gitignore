@@ -4,6 +4,7 @@ backend/.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 **/application-dev.yml
+backend/src/test/java/dev/minkin/koach/sampleJson
 
 ### STS ###
 .apt_generated

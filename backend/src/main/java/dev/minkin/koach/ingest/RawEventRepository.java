@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class RawEventRepository {
+class RawEventRepository {
 
     private final JdbcClient db;
     private final ObjectMapper objectMapper;

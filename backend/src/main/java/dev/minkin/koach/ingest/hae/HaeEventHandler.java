@@ -1,8 +1,8 @@
 package dev.minkin.koach.ingest.hae;
 
 import dev.minkin.koach.activity.WorkoutWriter;
-import dev.minkin.koach.health.SampleWriter;
-import dev.minkin.koach.health.SleepWriter;
+import dev.minkin.koach.metrics.SampleWriter;
+import dev.minkin.koach.metrics.SleepWriter;
 import dev.minkin.koach.ingest.*;
 import dev.minkin.koach.ingest.hae.types.*;
 import dev.minkin.koach.metrics.types.SleepNight;
@@ -40,7 +40,7 @@ class HaeEventHandler implements RawEventHandler {
     public void handle(RawEvent event) {
         HaePayload payload = objectMapper.readValue(event.payload(), HaePayload.class);
         switch (event.kind()) {
-//            case METRICS -> handleMetrics(payload.data().metrics());
+            case METRICS -> handleMetrics(payload.data().metrics());
             case WORKOUTS -> handleWorkouts(payload.data().workouts());
             default -> throw new IllegalArgumentException("Unsupported kind " + event.kind());
         }
@@ -53,7 +53,7 @@ class HaeEventHandler implements RawEventHandler {
         for (Metric metric : metrics) {
             if ("sleep_analysis".equals(metric.name())) {
                 List<SleepSummary> nights = objectMapper.convertValue(metric.data(), new TypeReference<>() {});
-//                nights.forEach(n -> sleep.upsert(toSleepNight(n)));
+                nights.forEach(n -> sleep.upsert(toSleepNight(n)));
                 continue;
             }
             MetricMapping mapping = HaeMetrics.MAPPINGS.get(metric.name());
@@ -74,7 +74,7 @@ class HaeEventHandler implements RawEventHandler {
                         HaeSources.canonical(p.source())));
             }
         }
-//        samples.insertAll(batch);                           // batchUpdate, ON CONFLICT DO NOTHING
+        samples.insertAll(batch);                           // batchUpdate, ON CONFLICT DO NOTHING
     }
 
     // ---------- workouts ----------
