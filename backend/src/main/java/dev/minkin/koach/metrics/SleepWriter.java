@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 public class SleepWriter {
     private final SleepRepository sleepRepository;
 
-    public SleepWriter(SleepRepository sleepRepository) {
+    SleepWriter(SleepRepository sleepRepository) {
         this.sleepRepository = sleepRepository;
     }
 

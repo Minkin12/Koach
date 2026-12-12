@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 public class SampleWriter {
     private final SampleRepository sampleRepository;
 
-    public SampleWriter(SampleRepository sampleRepository) {
+    SampleWriter(SampleRepository sampleRepository) {
         this.sampleRepository = sampleRepository;
     }
 

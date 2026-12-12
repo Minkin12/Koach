@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.Types;
 
 @Repository
-public class SleepRepository {
+class SleepRepository {
     private final JdbcClient db;
 
     public SleepRepository(JdbcClient db) {
