@@ -32,6 +32,7 @@ class LiftosaurSyncJob {
     private final ObjectMapper json;
     private final ZoneId zone;
     private final int lookbackDays;
+    private final boolean configured;
 
     LiftosaurSyncJob(JobLock jobLock, LiftosaurClient client, IngestService ingest,
                      ObjectMapper json, KoachProperties props) {
@@ -41,15 +42,20 @@ class LiftosaurSyncJob {
         this.json = json;
         this.zone = ZoneId.of(props.timezone());
         this.lookbackDays = props.liftosaur().lookbackDays();
+        String token = props.liftosaur().token();
+        this.configured = token != null && !token.isBlank();
     }
 
-//    @Scheduled(cron = "0 5 * * * *", zone = "${koach.timezone}")
-    @Scheduled(initialDelay = 10)
+    @Scheduled(cron = "0 5 * * * *", zone = "${koach.timezone}")
     void scheduled() {
         sync();
     }
 
     void sync() {
+        if (!configured) {
+            log.debug("Liftosaur sync skipped: koach.liftosaur.token is not set");
+            return;
+        }
         try {
             jobLock.runExclusive("liftosaur-sync", this::run);
         } catch (RestClientException e) {

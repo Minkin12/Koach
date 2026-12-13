@@ -31,11 +31,11 @@ public abstract class PostgresIntegrationTest {
     @Autowired
     protected JobLock jobLock;
 
-    /** Empties every table the HAE slice writes to. */
+    /** Empties every table the ingest slices write to (exercise_set goes with workout via CASCADE). */
     protected void truncateAll() {
         await("the dispatcher to go idle", Duration.ofSeconds(30), () ->
                 jobLock.runExclusive("raw-event-dispatch", () ->
-                        jdbc.sql("TRUNCATE raw_event, sample, sleep_night, workout RESTART IDENTITY CASCADE")
+                        jdbc.sql("TRUNCATE raw_event, sync_cursor, sample, sleep_night, workout, exercise RESTART IDENTITY CASCADE")
                                 .update()));
     }
 
