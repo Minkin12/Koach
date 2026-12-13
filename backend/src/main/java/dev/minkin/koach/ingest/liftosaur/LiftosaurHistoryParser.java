@@ -36,6 +36,7 @@ import java.util.regex.Pattern;
  */
 public class LiftosaurHistoryParser {
 
+    /** Exact by definition (1 lb = 0.45359237 kg). Only used if Liftosaur ever sends kg; everything is stored in lb. */
     private static final BigDecimal KG_PER_LB = new BigDecimal("0.45359237");
 
     /** Live API format: "2026-12-11 12:08:19 +00:00". The docs show ISO ("2026-03-01T10:00:00Z"); both are accepted. */
@@ -221,7 +222,7 @@ public class LiftosaurHistoryParser {
     /** "1x12 45lb, 2x12 44lb" → three sets. */
     private static List<LiftosaurSet> parseSetGroups(String groups, String line) {
         List<LiftosaurSet> sets = new ArrayList<>();
-        for (String group : groups.split(",")) {
+        for (String group : groups.split(",", -1)) {          // -1: keep a trailing empty group so "3x5 185lb," fails
             String trimmed = group.strip();
             if (trimmed.isEmpty()) {
                 throw new LiftosaurHistoryParseException("Empty set group", line);
@@ -244,7 +245,7 @@ public class LiftosaurHistoryParser {
         Integer repsLeft = countReps.group(3) == null ? null : Integer.parseInt(countReps.group(3));
         boolean amrap = countReps.group(4) != null;
 
-        BigDecimal weightKg = null;
+        BigDecimal weightLb = null;
         BigDecimal rpe = null;
         Integer durationS = null;
         Integer durationLeftS = null;
@@ -257,7 +258,7 @@ public class LiftosaurHistoryParser {
             Matcher m;
             if ((m = WEIGHT.matcher(token)).matches() && !sawWeight) {
                 sawWeight = true;
-                weightKg = toKg(new BigDecimal(m.group(1)), m.group(2));
+                weightLb = toLb(new BigDecimal(m.group(1)), m.group(2));
             } else if ((m = RPE.matcher(token)).matches() && !sawRpe) {
                 sawRpe = true;
                 rpe = new BigDecimal(m.group(1));
@@ -270,15 +271,16 @@ public class LiftosaurHistoryParser {
             }
         }
 
-        LiftosaurSet set = new LiftosaurSet(reps, repsLeft, weightKg, durationS, durationLeftS, rpe, amrap);
+        LiftosaurSet set = new LiftosaurSet(reps, repsLeft, weightLb, durationS, durationLeftS, rpe, amrap);
         for (int i = 0; i < count; i++) {
             out.add(set);
         }
     }
 
-    private static BigDecimal toKg(BigDecimal value, String unit) {
-        BigDecimal kg = unit.equals("lb") ? value.multiply(KG_PER_LB) : value;
-        return kg.setScale(3, RoundingMode.HALF_UP);
+    /** Pounds, 2 decimals: lb input is kept exactly (27.5 → 27.50); kg input is converted (100kg → 220.46). */
+    private static BigDecimal toLb(BigDecimal value, String unit) {
+        BigDecimal lb = unit.equals("kg") ? value.divide(KG_PER_LB, 10, RoundingMode.HALF_UP) : value;
+        return lb.setScale(2, RoundingMode.HALF_UP);
     }
 
     private static Integer holdSeconds(String token) {

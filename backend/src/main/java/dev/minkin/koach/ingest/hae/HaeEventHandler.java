@@ -1,12 +1,12 @@
 package dev.minkin.koach.ingest.hae;
 
+import dev.minkin.koach.activity.WorkoutRecord;
 import dev.minkin.koach.activity.WorkoutWriter;
 import dev.minkin.koach.metrics.SampleWriter;
 import dev.minkin.koach.metrics.SleepWriter;
 import dev.minkin.koach.ingest.*;
 import dev.minkin.koach.ingest.hae.types.*;
 import dev.minkin.koach.metrics.types.SleepNight;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;

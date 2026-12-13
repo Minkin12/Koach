@@ -34,7 +34,7 @@ public abstract class PostgresIntegrationTest {
     /** Empties every table the HAE slice writes to. */
     protected void truncateAll() {
         await("the dispatcher to go idle", Duration.ofSeconds(30), () ->
-                jobLock.runExclusive("raw-event-dispatch", Duration.ofMinutes(1), () ->
+                jobLock.runExclusive("raw-event-dispatch", () ->
                         jdbc.sql("TRUNCATE raw_event, sample, sleep_night, workout RESTART IDENTITY CASCADE")
                                 .update()));
     }

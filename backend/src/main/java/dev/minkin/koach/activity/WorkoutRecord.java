@@ -1,4 +1,4 @@
-package dev.minkin.koach.ingest.hae.types;
+package dev.minkin.koach.activity;
 
 import java.time.Instant;
 
