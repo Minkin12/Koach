@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@RequiredArgsConstructor
 @Slf4j
 class HaeEventHandler implements RawEventHandler {
 
@@ -30,6 +29,13 @@ class HaeEventHandler implements RawEventHandler {
     private final SampleWriter samples;      // health module
     private final SleepWriter sleep;         // health module
     private final WorkoutWriter workouts;    // lifting/activity module
+
+    public HaeEventHandler(ObjectMapper objectMapper, SampleWriter samples, SleepWriter sleep, WorkoutWriter workouts) {
+        this.objectMapper = objectMapper;
+        this.samples = samples;
+        this.sleep = sleep;
+        this.workouts = workouts;
+    }
 
     @Override
     public ExternalSource source() {
