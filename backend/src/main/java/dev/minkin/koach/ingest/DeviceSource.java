@@ -2,6 +2,7 @@ package dev.minkin.koach.ingest;
 
 public enum DeviceSource {
     APPLE_WATCH("apple_watch"),
+    WITHINGS("withings"),
     IPHONE("iphone"),
     BLUETOOTH("bluetooth"),          // headphones and scales usually
     MYFITNESSPAL("myfitnesspal"),

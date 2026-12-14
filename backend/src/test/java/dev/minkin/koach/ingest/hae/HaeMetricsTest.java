@@ -58,10 +58,4 @@ class HaeMetricsTest {
                         .as("canonical metric %s is mapped twice", m.metric())
                         .isTrue());
     }
-
-    @Test
-    void bodyMetricsAreNotMappedBecauseWithingsOwnsThem() {
-        assertThat(HaeMetrics.MAPPINGS).doesNotContainKeys(
-                "weight_body_mass", "body_fat_percentage", "lean_body_mass", "body_mass_index");
-    }
 }

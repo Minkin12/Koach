@@ -18,17 +18,20 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Component
 @Slf4j
 class HaeEventHandler implements RawEventHandler {
 
     private static final DateTimeFormatter HAE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z");
+    private static final Set<String> BODY_METRICS = Set.of("weight_lb", "body_fat_pct", "lean_mass_lb");
+
 
     private final ObjectMapper objectMapper;
-    private final SampleWriter samples;      // health module
-    private final SleepWriter sleep;         // health module
-    private final WorkoutWriter workouts;    // lifting/activity module
+    private final SampleWriter samples;
+    private final SleepWriter sleep;
+    private final WorkoutWriter workouts;
 
     public HaeEventHandler(ObjectMapper objectMapper, SampleWriter samples, SleepWriter sleep, WorkoutWriter workouts) {
         this.objectMapper = objectMapper;
@@ -72,6 +75,10 @@ class HaeEventHandler implements RawEventHandler {
                 Double value = p.qty() != null ? p.qty() : p.avg();   // heart rate uses Avg
                 if (value == null) {
                     continue;
+                }
+                DeviceSource source = HaeSources.canonical(p.source());
+                if (BODY_METRICS.contains(mapping.metric()) && source == DeviceSource.MYFITNESSPAL) {
+                    continue;      // MyFitnessPal copies Withings weigh-ins back into Apple Health
                 }
                 batch.add(Sample.at(
                         mapping.metric(),

@@ -20,6 +20,7 @@ public final class HaeSources {
         KEYWORDS.put("bluetooth", DeviceSource.BLUETOOTH);
         KEYWORDS.put("myfitnesspal", DeviceSource.MYFITNESSPAL);
         KEYWORDS.put("liftosaur", DeviceSource.LIFTOSAUR);
+        KEYWORDS.put("withings", DeviceSource.WITHINGS);
     }
 
     private static final Set<String> warned = ConcurrentHashMap.newKeySet();
