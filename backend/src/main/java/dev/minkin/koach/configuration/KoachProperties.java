@@ -11,7 +11,7 @@ public record KoachProperties(
 
     public record Liftosaur(
             String token,
-            String url,
-            String workoutHistoryPath,
+            @DefaultValue("https://www.liftosaur.com/api/v1") String url,
+            @DefaultValue("/history") String workoutHistoryPath,
             @DefaultValue("30") Integer lookbackDays) {}
 }

@@ -1,0 +1,39 @@
+name: koach
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: koach
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: koach
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "work_mem=16MB"]
+    volumes:
+      - ./data/pgdata:/var/lib/postgresql      # Postgres 18+ data path
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U koach -d koach"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 1g
+    # no ports: only the app talks to the database
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/koach?reWriteBatchedInserts=true
+      SPRING_DATASOURCE_USERNAME: koach
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+      TZ: America/New_York                     # log timestamps only; the app works in UTC
+    ports:
+      - "${KOACH_PORT:-8080}:8080"
+    volumes:
+      - ./imports:/imports
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 1536m

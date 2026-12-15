@@ -8,4 +8,14 @@ spring:
 logging:
   level:
     root: info
-    dev.minkin.koach: debug
+    dev.minkin.koach: info
+
+koach:
+  timezone: ${KOACH_TIMEZONE:America/New_York}
+  ingest-token: ${KOACH_INGEST_TOKEN}
+  job-lock: local
+  liftosaur:
+    token: ${KOACH_LIFTOSAUR_TOKEN}
+    url: ${KOACH_LIFTOSAUR_URL:https://www.liftosaur.com/api/v1}
+    workout-history-path: ${KOACH_LIFTOSAUR_WORKOUTHISTORYPATH:/history}
+    lookback-days: ${KOACH_LIFTOSAUR_LOOKBACKDAYS:30}
