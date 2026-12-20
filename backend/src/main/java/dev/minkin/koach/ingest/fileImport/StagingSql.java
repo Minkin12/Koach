@@ -22,6 +22,12 @@ final class StagingSql {
             SELECT metric, min(ts) AS cutoff FROM sample WHERE metric IN (:metrics) GROUP BY metric
             """;
 
+    /** First night already stored (HAE's); nights from then on are left to HAE. Read-only. */
+    static final String SLEEP_CUTOFF = "SELECT min(night) FROM sleep_night";
+
+    /** First Apple Watch workout already stored (HAE's); workouts from then on are left to HAE. Read-only. */
+    static final String WORKOUT_CUTOFF = "SELECT min(started_at) FROM workout WHERE source = 'apple_watch'";
+
     /** Readings in this import, for one metric, before its cutoff (no cutoff = everything). */
     private static final String READINGS = """
             SELECT source, value, start_ts, end_ts

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Types;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -65,6 +66,17 @@ class StagingRepository {
                 .query((rs, n) -> cutoffs.put(rs.getString("metric"), rs.getObject("cutoff", OffsetDateTime.class).toInstant()))
                 .list();
         return cutoffs;
+    }
+
+    /** Earliest stored night, or null if there is none yet. */
+    LocalDate sleepCutoff() {
+        return db.sql(StagingSql.SLEEP_CUTOFF).query(LocalDate.class).optional().orElse(null);
+    }
+
+    /** Earliest stored Apple Watch workout start, or null if there is none yet. */
+    Instant workoutCutoff() {
+        return db.sql(StagingSql.WORKOUT_CUTOFF).query(OffsetDateTime.class).optional()
+                .map(OffsetDateTime::toInstant).orElse(null);
     }
 
     /** Aggregates one metric's staged readings into sample; returns the number of rows inserted. */

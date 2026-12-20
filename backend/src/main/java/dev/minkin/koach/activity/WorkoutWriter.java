@@ -12,7 +12,7 @@ public class WorkoutWriter {
 
     private final WorkoutRepository workoutRepository;
 
-    public WorkoutWriter(WorkoutRepository workoutRepository) {
+    WorkoutWriter(WorkoutRepository workoutRepository) {
         this.workoutRepository = workoutRepository;
     }
 

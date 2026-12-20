@@ -1,6 +1,5 @@
 package dev.minkin.koach.metrics;
 
-import dev.minkin.koach.metrics.types.SleepNight;
 import org.springframework.stereotype.Service;
 
 @Service

@@ -1,7 +1,9 @@
 package dev.minkin.koach.ingest.fileImport;
 
 import dev.minkin.koach.PostgresIntegrationTest;
+import dev.minkin.koach.activity.WorkoutWriter;
 import dev.minkin.koach.configuration.KoachProperties;
+import dev.minkin.koach.metrics.SleepWriter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -25,7 +27,8 @@ import static org.assertj.core.api.Assertions.within;
 /**
  * The Apple Health importer against a real Postgres, using the hand-written fixture
  * src/test/resources/apple-health/export.xml (comments in it explain each case).
- * HAE has already delivered hr_bpm and steps from 2026-12-07 10:00Z, which sets those cutoffs.
+ * HAE has already delivered hr_bpm and steps from 2026-12-07 10:00Z, the night of 2026-12-08 and a watch workout
+ * on 2026-12-08, which set those cutoffs.
  */
 class AppleHealthImporterTests extends PostgresIntegrationTest {
 
@@ -36,6 +39,12 @@ class AppleHealthImporterTests extends PostgresIntegrationTest {
 
     @Autowired
     private StagingRepository stagingRepository;
+
+    @Autowired
+    private SleepWriter sleepWriter;
+
+    @Autowired
+    private WorkoutWriter workoutWriter;
 
     private AppleHealthImporter importer;
     private ImportResult result;
@@ -48,8 +57,15 @@ class AppleHealthImporterTests extends PostgresIntegrationTest {
                     ('hr_bpm', CAST(:ts AS timestamptz), 70, 'apple_watch'),
                     ('steps',  CAST(:ts AS timestamptz), 30, 'apple_watch')
                 """).param("ts", HAE_START).update();
+        jdbc.sql("INSERT INTO sleep_night (night, source, total_h) VALUES ('2026-12-08', 'apple_watch', 7)").update();
+        jdbc.sql("""
+                INSERT INTO workout (source, external_id, started_at, type) VALUES
+                    ('apple_watch', 'hae-1', '2026-12-08T12:00:00Z', 'Indoor Walk'),
+                    ('liftosaur', 'lift-1', '2020-01-01T12:00:00Z', 'Strength')
+                """).update();                    // Liftosaur's workouts don't move the watch cutoff
 
-        importer = new AppleHealthImporter(stagingRepository, props(List.of("James's iPhone")));
+        importer = new AppleHealthImporter(stagingRepository, sleepWriter, workoutWriter,
+                props(List.of("James's iPhone")));
         result = importer.importFile(importFileRow("export.zip"), zip("export.zip", fixture()));
     }
 
@@ -94,7 +110,10 @@ class AppleHealthImporterTests extends PostgresIntegrationTest {
                 "ActiveEnergyBurned from withings", 1L,
                 "ActiveEnergyBurned from liftosaur", 1L,
                 "BodyMass from myfitnesspal", 1L,
-                "BodyMass from cal_ai", 1L));
+                "BodyMass from cal_ai", 1L,
+                "SleepAnalysis from iphone", 1L,
+                "Workout from 18Birdies", 1L,
+                "Workout from Liftosaur", 1L));
     }
 
     @Test
@@ -134,35 +153,81 @@ class AppleHealthImporterTests extends PostgresIntegrationTest {
     }
 
     @Test
-    void sleepWorkoutsAndUnmappedTypesAreNotImportedYet() {
-        assertThat(count("SELECT count(*) FROM sleep_night")).isZero();
-        assertThat(count("SELECT count(*) FROM workout")).isZero();
+    void unmappedTypesAreNotImported() {
         assertThat(count("SELECT count(*) FROM sample WHERE metric NOT IN ("
                 + "'hr_bpm','standing_hr_bpm','hrv_ms','rhr_bpm','resp_rate','wrist_temp_c','steps','active_kcal',"
                 + "'dietary_kcal','protein_g','carbs_g','fat_g','fiber_g','weight_lb','body_fat_pct','lean_mass_lb')"))
                 .isZero();
     }
 
+    // ---------- sleep ----------
+
+    @Test
+    void sleepSegmentsBecomeOneNightWithStages() {
+        assertThat(nights()).contains(
+                // in bed 23:00–07:10 EST, asleep 23:15–06:50; core 1.75 + 3.67 h, deep 1 h, REM 1 h, awake 10 min
+                "2024-03-01 2024-03-01T04:15Z 2024-03-01T11:50Z 2024-03-01T04:00Z 2024-03-01T12:10Z 7.42 5.42 1.00 1.00 0.17");
+    }
+
+    @Test
+    void nightsBeforeStagesHaveATotalOnly() {
+        assertThat(nights()).contains(
+                "2022-05-01 2022-05-01T03:30Z 2022-05-01T10:30Z 2022-05-01T03:30Z 2022-05-01T10:30Z 7.00 - - - 0.00");
+    }
+
+    @Test
+    void napsAndNightsFromHaeStartOnAreLeftOut() {
+        assertThat(nights()).hasSize(3);                    // 2022-05-01, 2024-03-01, and HAE's 2026-12-08
+        assertThat(count("SELECT count(*) FROM sleep_night WHERE night > '2026-12-08'")).isZero();
+        assertThat(count("SELECT count(*) FROM sleep_night WHERE night = '2026-12-08' AND core_h IS NULL")).isOne();
+    }
+
+    // ---------- workouts ----------
+
+    @Test
+    void watchWorkoutsWithStatisticsAndEffort() {
+        assertThat(workouts()).contains(
+                // the user's own rating (4) wins over Apple's estimate (3)
+                "apple_watch ah:1709312400:Walking 2024-03-01T17:00Z Outdoor Walk 4.0 171.8 119.9",
+                // 418.4 kJ = 100 kcal; only Apple's estimate
+                "apple_watch ah:1709416800:TraditionalStrengthTraining 2024-03-02T22:00Z Traditional Strength Training 6.0 100.0 -");
+    }
+
+    @Test
+    void manualWorkoutsAreKeptAsOther() {
+        assertThat(workouts()).contains("other ah:1709510400:Volleyball 2024-03-04T00:00Z Volleyball - - -");
+    }
+
+    @Test
+    void thirdPartyWorkoutsAndWorkoutsFromHaeStartOnAreLeftOut() {
+        assertThat(workouts()).hasSize(5);                  // 3 imported + HAE's and Liftosaur's
+        assertThat(count("SELECT count(*) FROM workout WHERE type = 'Golf' OR external_id LIKE 'ah:%Running'")).isZero();
+    }
+
     // ---------- result ----------
 
     @Test
     void resultCountsRowsAndRecordsCutoffs() {
-        assertThat(result.rowsImported()).isEqualTo(23);
+        assertThat(result.rowsImported()).isEqualTo(28);                   // 23 samples + 2 nights + 3 workouts
         assertThat(count("SELECT count(*) FROM sample")).isEqualTo(25);    // 23 + HAE's 2
-        assertThat(result.details()).extractingByKey("records").isEqualTo(30L);
+        assertThat(result.details()).extractingByKey("records").isEqualTo(42L);
 
         @SuppressWarnings("unchecked")
         Map<String, String> cutoffs = (Map<String, String>) result.details().get("cutoffs");
         assertThat(cutoffs).containsEntry("hr_bpm", HAE_START).containsEntry("steps", HAE_START)
-                .containsEntry("weight_lb", "none");
+                .containsEntry("weight_lb", "none")
+                .containsEntry("sleep_night", "2026-12-08")
+                .containsEntry("workout", "2026-12-08T12:00:00Z");
     }
 
     @Test
     void importingAgainAddsNothing() throws Exception {
         ImportResult again = importer.importFile(importFileRow("export-again.zip"), zip("export-again.zip", fixture()));
 
-        assertThat(again.rowsImported()).isZero();
+        // Samples are skipped by the cutoffs; nights and workouts are upserts (same night / same external_id).
         assertThat(count("SELECT count(*) FROM sample")).isEqualTo(25);
+        assertThat(nights()).hasSize(3);
+        assertThat(workouts()).hasSize(5);
     }
 
     @Test
@@ -188,6 +253,36 @@ class AppleHealthImporterTests extends PostgresIntegrationTest {
     }
 
     // ---------- helpers ----------
+
+    /** "night sleep_start sleep_end in_bed_start in_bed_end total core deep rem awake", times in UTC, null as "-". */
+    private List<String> nights() {
+        return jdbc.sql("""
+                        SELECT concat_ws(' ', night, %s, %s, %s, %s,
+                                         coalesce(total_h::text, '-'), coalesce(core_h::text, '-'),
+                                         coalesce(deep_h::text, '-'), coalesce(rem_h::text, '-'),
+                                         coalesce(awake_h::text, '-'))
+                        FROM sleep_night ORDER BY night
+                        """.formatted(utc("sleep_start"), utc("sleep_end"), utc("in_bed_start"), utc("in_bed_end")))
+                .query(String.class)
+                .list();
+    }
+
+    /** A timestamptz column as "2024-03-01T04:15Z", or "-" when null. */
+    private static String utc(String column) {
+        return "coalesce(to_char(" + column + " AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI\"Z\"'), '-')";
+    }
+
+    /** "source external_id started_at type effort energy avg_hr", started_at in UTC, null as "-". */
+    private List<String> workouts() {
+        return jdbc.sql("""
+                        SELECT concat_ws(' ', source, external_id, %s,
+                                         type, coalesce(effort_score::text, '-'), coalesce(energy_kcal::text, '-'),
+                                         coalesce(avg_hr_bpm::text, '-'))
+                        FROM workout ORDER BY started_at
+                        """.formatted(utc("started_at")))
+                .query(String.class)
+                .list();
+    }
 
     /** "yyyy-MM-dd HH:mm value source" in UTC, ordered by time then source. */
     private List<String> values(String metric) {

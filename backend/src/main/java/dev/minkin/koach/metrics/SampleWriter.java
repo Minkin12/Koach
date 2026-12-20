@@ -1,6 +1,5 @@
 package dev.minkin.koach.metrics;
 
-import dev.minkin.koach.ingest.hae.types.Sample;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

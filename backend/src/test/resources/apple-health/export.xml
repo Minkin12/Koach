@@ -56,12 +56,54 @@
  <Record type="HKQuantityTypeIdentifierBodyFatPercentage" sourceName="Withings" unit="%" startDate="2024-03-02 07:00:00 -0500" endDate="2024-03-02 07:00:00 -0500" value="0.2358"/>
  <Record type="HKQuantityTypeIdentifierLeanBodyMass" sourceName="Withings" unit="lb" startDate="2024-03-02 07:00:00 -0500" endDate="2024-03-02 07:00:00 -0500" value="153.2"/>
 
- <!-- Not imported (yet): an unmapped type, a sleep segment, a workout, a ring summary -->
+ <!-- Not imported: an unmapped type and a ring summary -->
  <Record type="HKQuantityTypeIdentifierFlightsClimbed" sourceName="Test’s iPhone (3)" unit="count" startDate="2024-03-01 09:00:00 -0500" endDate="2024-03-01 09:01:00 -0500" value="2"/>
+ <ActivitySummary dateComponents="2024-03-01" activeEnergyBurned="500"/>
+
+ <!-- Sleep, night of 2024-03-01: in bed 23:00–07:10, core 1.75 h + 3.67 h, deep 1 h, REM 1 h, awake 10 min -->
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2024-02-29 23:00:00 -0500" endDate="2024-03-01 07:10:00 -0500" value="HKCategoryValueSleepAnalysisInBed"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2024-02-29 23:15:00 -0500" endDate="2024-03-01 01:00:00 -0500" value="HKCategoryValueSleepAnalysisAsleepCore"/>
  <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2024-03-01 01:00:00 -0500" endDate="2024-03-01 02:00:00 -0500" value="HKCategoryValueSleepAnalysisAsleepDeep"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2024-03-01 02:00:00 -0500" endDate="2024-03-01 03:00:00 -0500" value="HKCategoryValueSleepAnalysisAsleepREM"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2024-03-01 03:00:00 -0500" endDate="2024-03-01 03:10:00 -0500" value="HKCategoryValueSleepAnalysisAwake"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2024-03-01 03:10:00 -0500" endDate="2024-03-01 06:50:00 -0500" value="HKCategoryValueSleepAnalysisAsleepCore"/>
+ <!-- The iPhone's bedtime schedule: skipped -->
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s iPhone (3)" startDate="2024-02-29 22:30:00 -0500" endDate="2024-03-01 07:30:00 -0500" value="HKCategoryValueSleepAnalysisInBed"/>
+ <!-- A nap the same day: its own session (7 h later), shorter, so not the night -->
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2024-03-01 14:00:00 -0500" endDate="2024-03-01 14:30:00 -0500" value="HKCategoryValueSleepAnalysisAsleepCore"/>
+ <!-- Before iOS 16: no stages, only "asleep" -->
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2022-04-30 23:30:00 -0400" endDate="2022-05-01 06:30:00 -0400" value="HKCategoryValueSleepAnalysisAsleepUnspecified"/>
+ <!-- On or after HAE's first night (2026-12-08): left to HAE -->
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2026-12-09 00:00:00 -0500" endDate="2026-12-09 06:00:00 -0500" value="HKCategoryValueSleepAnalysisAsleepCore"/>
+
+ <!-- Workouts. An outdoor walk with statistics, the user's effort rating (4) and Apple's estimate (3) -->
  <Workout workoutActivityType="HKWorkoutActivityTypeWalking" duration="45" durationUnit="min" sourceName="Test’s Apple Watch" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:45:00 -0500">
   <MetadataEntry key="HKIndoorWorkout" value="0"/>
+  <WorkoutEvent type="HKWorkoutEventTypeSegment" date="2024-03-01 12:00:00 -0500" duration="10" durationUnit="min"/>
   <WorkoutStatistics type="HKQuantityTypeIdentifierActiveEnergyBurned" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:45:00 -0500" sum="171.8" unit="Cal"/>
+  <WorkoutStatistics type="HKQuantityTypeIdentifierHeartRate" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:45:00 -0500" average="119.9" minimum="88" maximum="141" unit="count/min"/>
+  <WorkoutRoute sourceName="Test’s Apple Watch" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:45:00 -0500">
+   <FileReference path="/workout-routes/route_2024-03-01_12.00pm.gpx"/>
+  </WorkoutRoute>
  </Workout>
- <ActivitySummary dateComponents="2024-03-01" activeEnergyBurned="500"/>
+ <Record type="HKQuantityTypeIdentifierWorkoutEffortScore" sourceName="Test’s iPhone (3)" unit="appleEffortScore" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:45:00 -0500" value="4"/>
+ <Record type="HKQuantityTypeIdentifierEstimatedWorkoutEffortScore" sourceName="Test’s Apple Watch" unit="appleEffortScore" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:45:00 -0500" value="3"/>
+ <!-- Strength training with energy in kJ (418.4 kJ = 100 kcal) and only Apple's estimate (6) -->
+ <Workout workoutActivityType="HKWorkoutActivityTypeTraditionalStrengthTraining" duration="60" durationUnit="min" sourceName="Test’s Apple Watch" startDate="2024-03-02 17:00:00 -0500" endDate="2024-03-02 18:00:00 -0500">
+  <WorkoutStatistics type="HKQuantityTypeIdentifierActiveEnergyBurned" startDate="2024-03-02 17:00:00 -0500" endDate="2024-03-02 18:00:00 -0500" sum="418.4" unit="kJ"/>
+ </Workout>
+ <Record type="HKQuantityTypeIdentifierEstimatedWorkoutEffortScore" sourceName="Test’s Apple Watch" unit="appleEffortScore" startDate="2024-03-02 17:00:00 -0500" endDate="2024-03-02 18:00:00 -0500" value="6"/>
+ <!-- Entered by hand in the Health app: kept, source "other" -->
+ <Workout workoutActivityType="HKWorkoutActivityTypeVolleyball" duration="120" durationUnit="min" sourceName="Health" startDate="2024-03-03 19:00:00 -0500" endDate="2024-03-03 21:00:00 -0500">
+  <MetadataEntry key="HKWasUserEntered" value="1"/>
+ </Workout>
+ <!-- Third-party apps: the watch recorded these sessions too, skipped -->
+ <Workout workoutActivityType="HKWorkoutActivityTypeGolf" duration="240" durationUnit="min" sourceName="18Birdies" startDate="2024-03-04 09:00:00 -0500" endDate="2024-03-04 13:00:00 -0500"/>
+ <Workout workoutActivityType="HKWorkoutActivityTypeTraditionalStrengthTraining" duration="50" durationUnit="min" sourceName="Liftosaur" startDate="2024-03-02 17:00:00 -0500" endDate="2024-03-02 17:50:00 -0500">
+  <MetadataEntry key="liftosaur" value="1"/>
+ </Workout>
+ <!-- On or after HAE's first watch workout (2026-12-08): left to HAE -->
+ <Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="30" durationUnit="min" sourceName="Test’s Apple Watch" startDate="2026-12-09 07:00:00 -0500" endDate="2026-12-09 07:30:00 -0500">
+  <MetadataEntry key="HKIndoorWorkout" value="1"/>
+ </Workout>
 </HealthData>

@@ -2,11 +2,12 @@ package dev.minkin.koach.ingest.hae;
 
 import dev.minkin.koach.activity.WorkoutRecord;
 import dev.minkin.koach.activity.WorkoutWriter;
+import dev.minkin.koach.metrics.Sample;
 import dev.minkin.koach.metrics.SampleWriter;
 import dev.minkin.koach.metrics.SleepWriter;
 import dev.minkin.koach.ingest.*;
 import dev.minkin.koach.ingest.hae.types.*;
-import dev.minkin.koach.metrics.types.SleepNight;
+import dev.minkin.koach.metrics.SleepNight;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
@@ -77,14 +78,15 @@ class HaeEventHandler implements RawEventHandler {
                     continue;
                 }
                 DeviceSource source = HaeSources.canonical(p.source());
-                if (BODY_METRICS.contains(mapping.metric()) && source == DeviceSource.MYFITNESSPAL) {
-                    continue;      // MyFitnessPal copies Withings weigh-ins back into Apple Health
+                if (BODY_METRICS.contains(mapping.metric())
+                        && (source == DeviceSource.MYFITNESSPAL || source == DeviceSource.CAL_AI)) {
+                    continue;      // food apps copy Withings weigh-ins back into Apple Health
                 }
                 batch.add(Sample.at(
                         mapping.metric(),
                         toInstant(p.date()),
                         mapping.convert(value),
-                        HaeSources.canonical(p.source())));
+                        source));
             }
         }
         samples.insertAll(batch);                           // batchUpdate, ON CONFLICT DO NOTHING
@@ -98,7 +100,7 @@ class HaeEventHandler implements RawEventHandler {
                 continue;                                   // Liftosaur's API has the real sets
             }
             workouts.upsert(new WorkoutRecord(
-                    "apple_watch",
+                    DeviceSource.APPLE_WATCH.getValue(),
                     w.id(),
                     toInstant(w.start()),
                     toInstant(w.end()),
@@ -109,14 +111,17 @@ class HaeEventHandler implements RawEventHandler {
                     qty(w.activeEnergyBurned()),
                     qty(w.avgHeartRate())));
         }
-
-
     }
 
     // ---------- helpers ----------
 
     private static Instant toInstant(String haeDate) {
         return OffsetDateTime.parse(haeDate, HAE_TIME).toInstant();
+    }
+
+    /** For optional fields: a night summary can lack in-bed (or even sleep) times. */
+    private static Instant toInstantOrNull(String haeDate) {
+        return haeDate == null || haeDate.isBlank() ? null : toInstant(haeDate);
     }
 
     private static LocalDate toLocalDate(String haeDate) {
@@ -131,10 +136,10 @@ class HaeEventHandler implements RawEventHandler {
         return new SleepNight(
                 toLocalDate(s.date()),
                 HaeSources.canonical(s.source()),
-                toInstant(s.sleepStart()),
-                toInstant(s.sleepEnd()),
-                toInstant(s.inBedStart()),
-                toInstant(s.inBedEnd()),
+                toInstantOrNull(s.sleepStart()),
+                toInstantOrNull(s.sleepEnd()),
+                toInstantOrNull(s.inBedStart()),
+                toInstantOrNull(s.inBedEnd()),
                 s.totalSleep(),
                 s.core(),
                 s.deep(),

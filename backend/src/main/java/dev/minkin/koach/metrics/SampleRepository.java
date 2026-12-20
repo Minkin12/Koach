@@ -1,6 +1,5 @@
 package dev.minkin.koach.metrics;
 
-import dev.minkin.koach.ingest.hae.types.Sample;
 import dev.minkin.koach.util.Jdbc;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;

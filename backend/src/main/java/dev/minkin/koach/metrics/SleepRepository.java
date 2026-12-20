@@ -1,6 +1,5 @@
 package dev.minkin.koach.metrics;
 
-import dev.minkin.koach.metrics.types.SleepNight;
 import dev.minkin.koach.util.Jdbc;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -11,11 +10,11 @@ import java.sql.Types;
 class SleepRepository {
     private final JdbcClient db;
 
-    public SleepRepository(JdbcClient db) {
+    SleepRepository(JdbcClient db) {
         this.db = db;
     }
 
-    public void insertOrUpdate(SleepNight sleepNight) {
+    void insertOrUpdate(SleepNight sleepNight) {
         this.db.sql("""
                         INSERT INTO sleep_night (night,source, sleep_start,
                                                  sleep_end,

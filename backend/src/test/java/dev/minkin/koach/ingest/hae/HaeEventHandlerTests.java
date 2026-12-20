@@ -120,6 +120,24 @@ class HaeEventHandlerTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void aSleepNightWithoutInBedTimesIsStoredWithNulls() {
+        String payload = """
+                {"data": {"metrics": [{"name": "sleep_analysis", "units": "hr", "data": [{
+                  "date": "2026-12-11 00:00:00 -0500", "source": "Test’s Apple Watch",
+                  "sleepStart": "2026-12-10 23:30:00 -0500", "sleepEnd": "2026-12-11 06:30:00 -0500",
+                  "totalSleep": 7.0, "core": 4.0, "deep": 1.0, "rem": 2.0, "awake": 0.1
+                }]}]}}
+                """;
+
+        handler.handle(event(Kind.METRICS, payload));
+
+        Map<String, Object> night = jdbc.sql("SELECT * FROM sleep_night WHERE night = '2026-12-11'").query().singleRow();
+        assertThat(night.get("in_bed_start")).isNull();
+        assertThat(night.get("in_bed_end")).isNull();
+        assertThat(decimal(night.get("total_h"))).isEqualTo(7.0);
+    }
+
+    @Test
     void sleepNightIsStoredWithAllStages() {
         handler.handle(event(Kind.METRICS, METRICS));
 
