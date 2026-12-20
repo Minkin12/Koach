@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE HealthData [
+<!-- Hand-written fixture for AppleHealthImporterTests; mirrors the structure of a real export. -->
+<!ELEMENT HealthData (ExportDate,Me,(Record|Correlation|Workout|ActivitySummary|ClinicalRecord)*)>
+<!ATTLIST HealthData locale CDATA #REQUIRED>
+<!ELEMENT Record ((MetadataEntry|HeartRateVariabilityMetadataList)*)>
+<!ATTLIST Record type CDATA #REQUIRED unit CDATA #IMPLIED value CDATA #IMPLIED sourceName CDATA #REQUIRED>
+]>
+<HealthData locale="en_US">
+ <ExportDate value="2026-12-15 20:00:00 -0500"/>
+ <Me HKCharacteristicTypeIdentifierBiologicalSex="HKBiologicalSexMale"/>
+
+ <!-- Heart rate, 2024-03-01 08:00 local (13:00Z): two watch readings average to 65; the Bluetooth reading in the same minute is dropped -->
+ <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Test’s Apple Watch" sourceVersion="10.3" device="&lt;&lt;HKDevice: 0x1&gt;, name:Apple Watch, manufacturer:Apple Inc., model:Watch&gt;" unit="count/min" creationDate="2024-03-01 08:00:15 -0500" startDate="2024-03-01 08:00:10 -0500" endDate="2024-03-01 08:00:10 -0500" value="60">
+  <MetadataEntry key="HKMetadataKeyHeartRateMotionContext" value="0"/>
+ </Record>
+ <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Test’s Apple Watch" unit="count/min" startDate="2024-03-01 08:00:40 -0500" endDate="2024-03-01 08:00:40 -0500" value="70"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Bluetooth Device" unit="count/min" startDate="2024-03-01 08:00:30 -0500" endDate="2024-03-01 08:00:30 -0500" value="90"/>
+ <!-- 08:01: only the iPhone has a reading, so it's kept -->
+ <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Test’s iPhone (3)" unit="count/min" startDate="2024-03-01 08:01:00 -0500" endDate="2024-03-01 08:01:00 -0500" value="80"/>
+ <!-- The scale's heart rate at weigh-in → standing_hr_bpm -->
+ <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Withings" unit="count/min" startDate="2024-03-02 07:00:00 -0500" endDate="2024-03-02 07:00:00 -0500" value="58"/>
+ <!-- After HAE's hr_bpm cutoff (2026-12-07 10:00Z): not imported -->
+ <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Test’s Apple Watch" unit="count/min" startDate="2026-12-08 08:00:00 -0500" endDate="2026-12-08 08:00:00 -0500" value="99"/>
+
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" sourceName="Test’s Apple Watch" unit="ms" startDate="2024-03-01 07:00:00 -0500" endDate="2024-03-01 07:01:00 -0500" value="45.5"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Test’s Apple Watch" unit="count/min" startDate="2024-03-01 00:00:00 -0500" endDate="2024-03-01 23:59:00 -0500" value="55"/>
+ <Record type="HKQuantityTypeIdentifierRespiratoryRate" sourceName="Test’s Apple Watch" unit="count/min" startDate="2024-03-01 03:00:00 -0500" endDate="2024-03-01 03:00:00 -0500" value="14"/>
+ <Record type="HKQuantityTypeIdentifierAppleSleepingWristTemperature" sourceName="Test’s Apple Watch" unit="degF" startDate="2024-03-01 00:10:00 -0500" endDate="2024-03-01 06:00:00 -0500" value="98.6"/>
+
+ <!-- Steps, 09:00 local (14:00Z): watch 100 in one minute; iPhone 500 over five minutes = 100/min, its 09:00 share loses to the watch -->
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="Test’s Apple Watch" unit="count" startDate="2024-03-01 09:00:00 -0500" endDate="2024-03-01 09:01:00 -0500" value="100"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="Test’s iPhone (3)" unit="count" startDate="2024-03-01 09:00:00 -0500" endDate="2024-03-01 09:05:00 -0500" value="500"/>
+ <!-- Someone else's phone: excluded by config -->
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="James’s iPhone" unit="count" startDate="2017-10-02 05:50:23 -0500" endDate="2017-10-02 05:55:23 -0500" value="50"/>
+ <!-- Crosses HAE's steps cutoff (10:00Z): 09:58Z and 09:59Z get 10 each, 10:00Z and 10:01Z are HAE's -->
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="Test’s iPhone (3)" unit="count" startDate="2026-12-07 04:58:00 -0500" endDate="2026-12-07 05:02:00 -0500" value="40"/>
+
+ <!-- Active energy: only the watch counts -->
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Test’s Apple Watch" unit="Cal" startDate="2024-03-01 09:00:00 -0500" endDate="2024-03-01 09:00:30 -0500" value="5"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Withings" unit="Cal" startDate="2024-03-01 10:00:00 -0500" endDate="2024-03-01 11:00:00 -0500" value="100"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Liftosaur" unit="Cal" startDate="2024-03-01 11:00:00 -0500" endDate="2024-03-01 11:45:00 -0500" value="50"/>
+
+ <!-- Nutrition: two MyFitnessPal entries in the same minute add up; Cal AI is stored under its own source -->
+ <Record type="HKQuantityTypeIdentifierDietaryEnergyConsumed" sourceName="MyFitnessPal" unit="Cal" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:00:00 -0500" value="600"/>
+ <Record type="HKQuantityTypeIdentifierDietaryEnergyConsumed" sourceName="MyFitnessPal" unit="Cal" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:00:00 -0500" value="100"/>
+ <Record type="HKQuantityTypeIdentifierDietaryProtein" sourceName="MyFitnessPal" unit="g" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:00:00 -0500" value="40"/>
+ <Record type="HKQuantityTypeIdentifierDietaryEnergyConsumed" sourceName="Cal AI" unit="Cal" startDate="2025-06-01 12:00:00 -0400" endDate="2025-06-01 12:00:00 -0400" value="500"/>
+
+ <!-- Body: Withings in lb and kg, a fraction for body fat; app echoes skipped; a manual entry kept as "other" -->
+ <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Withings" unit="lb" startDate="2024-03-02 07:00:00 -0500" endDate="2024-03-02 07:00:00 -0500" value="200.5"/>
+ <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Withings" unit="kg" startDate="2024-03-03 07:00:00 -0500" endDate="2024-03-03 07:00:00 -0500" value="90"/>
+ <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="MyFitnessPal" unit="lb" startDate="2024-03-02 10:00:00 -0500" endDate="2024-03-02 10:00:00 -0500" value="200.5"/>
+ <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Cal AI" unit="lb" startDate="2025-06-01 07:00:00 -0400" endDate="2025-06-01 07:00:00 -0400" value="199"/>
+ <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Health" unit="lb" startDate="2019-12-22 10:41:52 -0500" endDate="2019-12-22 10:41:52 -0500" value="210"/>
+ <Record type="HKQuantityTypeIdentifierBodyFatPercentage" sourceName="Withings" unit="%" startDate="2024-03-02 07:00:00 -0500" endDate="2024-03-02 07:00:00 -0500" value="0.2358"/>
+ <Record type="HKQuantityTypeIdentifierLeanBodyMass" sourceName="Withings" unit="lb" startDate="2024-03-02 07:00:00 -0500" endDate="2024-03-02 07:00:00 -0500" value="153.2"/>
+
+ <!-- Not imported (yet): an unmapped type, a sleep segment, a workout, a ring summary -->
+ <Record type="HKQuantityTypeIdentifierFlightsClimbed" sourceName="Test’s iPhone (3)" unit="count" startDate="2024-03-01 09:00:00 -0500" endDate="2024-03-01 09:01:00 -0500" value="2"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test’s Apple Watch" startDate="2024-03-01 01:00:00 -0500" endDate="2024-03-01 02:00:00 -0500" value="HKCategoryValueSleepAnalysisAsleepDeep"/>
+ <Workout workoutActivityType="HKWorkoutActivityTypeWalking" duration="45" durationUnit="min" sourceName="Test’s Apple Watch" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:45:00 -0500">
+  <MetadataEntry key="HKIndoorWorkout" value="0"/>
+  <WorkoutStatistics type="HKQuantityTypeIdentifierActiveEnergyBurned" startDate="2024-03-01 12:00:00 -0500" endDate="2024-03-01 12:45:00 -0500" sum="171.8" unit="Cal"/>
+ </Workout>
+ <ActivitySummary dateComponents="2024-03-01" activeEnergyBurned="500"/>
+</HealthData>

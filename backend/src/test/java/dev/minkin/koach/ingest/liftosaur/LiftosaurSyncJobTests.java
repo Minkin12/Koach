@@ -224,7 +224,8 @@ class LiftosaurSyncJobTests extends PostgresIntegrationTest {
 
     private LiftosaurSyncJob newJob(String token) {
         KoachProperties props = new KoachProperties("test-token", ZONE.getId(),
-                new KoachProperties.Liftosaur(token, "https://liftosaur.test/api/v1", "/history", LOOKBACK_DAYS));
+                new KoachProperties.Liftosaur(token, "https://liftosaur.test/api/v1", "/history", LOOKBACK_DAYS),
+                new KoachProperties.Imports("/imports", new KoachProperties.AppleHealth(List.of())));
         return new LiftosaurSyncJob(jobLock, client, ingest, objectMapper, props);
     }
 

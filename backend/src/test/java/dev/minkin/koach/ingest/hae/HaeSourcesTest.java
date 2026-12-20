@@ -21,6 +21,10 @@ class HaeSourcesTest {
             "MyFitnessPal; MYFITNESSPAL",
             "MYFITNESSPAL; MYFITNESSPAL",                                    // case-insensitive
             "Liftosaur; LIFTOSAUR",
+            "Withings; WITHINGS",
+            "Health Mate; WITHINGS",                                         // the Withings app's old name
+            "Cal AI; CAL_AI",
+            "Health; OTHER",                                                 // manual entries in the Health app
             "Some New Scale; OTHER"
     })
     void mapsRawNamesToCanonicalSources(String raw, DeviceSource expected) {

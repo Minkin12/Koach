@@ -21,6 +21,8 @@ public final class HaeSources {
         KEYWORDS.put("myfitnesspal", DeviceSource.MYFITNESSPAL);
         KEYWORDS.put("liftosaur", DeviceSource.LIFTOSAUR);
         KEYWORDS.put("withings", DeviceSource.WITHINGS);
+        KEYWORDS.put("health mate", DeviceSource.WITHINGS);      // the Withings app's old name
+        KEYWORDS.put("cal ai", DeviceSource.CAL_AI);
     }
 
     private static final Set<String> warned = ConcurrentHashMap.newKeySet();

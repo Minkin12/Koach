@@ -35,7 +35,7 @@ public abstract class PostgresIntegrationTest {
     protected void truncateAll() {
         await("the dispatcher to go idle", Duration.ofSeconds(30), () ->
                 jobLock.runExclusive("raw-event-dispatch", () ->
-                        jdbc.sql("TRUNCATE raw_event, sync_cursor, sample, sleep_night, workout, exercise RESTART IDENTITY CASCADE")
+                        jdbc.sql("TRUNCATE raw_event, sync_cursor, sample, sleep_night, workout, exercise, import_file RESTART IDENTITY CASCADE")
                                 .update()));
     }
 
