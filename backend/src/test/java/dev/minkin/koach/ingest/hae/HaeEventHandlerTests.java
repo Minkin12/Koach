@@ -206,13 +206,23 @@ class HaeEventHandlerTests extends PostgresIntegrationTest {
     // ---------- workouts ----------
 
     @Test
-    void workoutsPayloadWritesWorkoutsAndSkipsLiftosaur() {
+    void workoutsPayloadWritesEveryWorkout() {
         handler.handle(event(Kind.WORKOUTS, WORKOUTS));
 
-        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(2);
-        assertThat(count("SELECT count(*) FROM workout WHERE external_id = 'LIFTOSAUR-SESSION-1'"))
-                .as("Liftosaur sessions come from the Liftosaur API, not HAE")
-                .isZero();
+        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(3);
+    }
+
+    @Test
+    void workoutsLiftosaurStartedOnTheWatchAreTheWatchs() {
+        handler.handle(event(Kind.WORKOUTS, WORKOUTS));
+
+        Map<String, Object> lift = jdbc.sql("SELECT * FROM workout WHERE external_id = 'LIFTOSAUR-SESSION-1'")
+                .query().singleRow();
+
+        // Liftosaur's API row has the sets; this one has what the watch measured.
+        assertThat(lift.get("source")).isEqualTo("apple_watch");
+        assertThat(lift.get("type")).isEqualTo("Traditional Strength Training");
+        assertThat(decimal(lift.get("energy_kcal"))).isCloseTo(250.0, within(0.05));
     }
 
     @Test
@@ -237,7 +247,7 @@ class HaeEventHandlerTests extends PostgresIntegrationTest {
         handler.handle(event(Kind.WORKOUTS, WORKOUTS));
         handler.handle(event(Kind.WORKOUTS, WORKOUTS));
 
-        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(2);
+        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(3);
     }
 
     @Test
@@ -249,7 +259,7 @@ class HaeEventHandlerTests extends PostgresIntegrationTest {
         ((ObjectNode) tree.path("data").path("workouts").get(0).path("effortScore")).put("qty", 5);
         handler.handle(event(Kind.WORKOUTS, objectMapper.writeValueAsString(tree)));
 
-        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(2);
+        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(3);
         Double effort = jdbc.sql("SELECT effort_score FROM workout WHERE external_id = :id")
                 .param("id", "BFB238E7-266E-4FD4-B709-0175800ADC91")
                 .query(Double.class).single();

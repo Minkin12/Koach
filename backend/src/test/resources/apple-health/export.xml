@@ -97,11 +97,14 @@
  <Workout workoutActivityType="HKWorkoutActivityTypeVolleyball" duration="120" durationUnit="min" sourceName="Health" startDate="2024-03-03 19:00:00 -0500" endDate="2024-03-03 21:00:00 -0500">
   <MetadataEntry key="HKWasUserEntered" value="1"/>
  </Workout>
- <!-- Third-party apps: the watch recorded these sessions too, skipped -->
- <Workout workoutActivityType="HKWorkoutActivityTypeGolf" duration="240" durationUnit="min" sourceName="18Birdies" startDate="2024-03-04 09:00:00 -0500" endDate="2024-03-04 13:00:00 -0500"/>
- <Workout workoutActivityType="HKWorkoutActivityTypeTraditionalStrengthTraining" duration="50" durationUnit="min" sourceName="Liftosaur" startDate="2024-03-02 17:00:00 -0500" endDate="2024-03-02 17:50:00 -0500">
+ <!-- Started on the watch by Liftosaur, so listed under Liftosaur: kept as the watch's -->
+ <Workout workoutActivityType="HKWorkoutActivityTypeTraditionalStrengthTraining" duration="50" durationUnit="min" sourceName="Liftosaur" startDate="2024-03-05 17:00:00 -0500" endDate="2024-03-05 17:50:00 -0500">
   <MetadataEntry key="liftosaur" value="1"/>
+  <WorkoutStatistics type="HKQuantityTypeIdentifierActiveEnergyBurned" startDate="2024-03-05 17:00:00 -0500" endDate="2024-03-05 17:50:00 -0500" sum="250" unit="Cal"/>
+  <WorkoutStatistics type="HKQuantityTypeIdentifierHeartRate" startDate="2024-03-05 17:00:00 -0500" endDate="2024-03-05 17:50:00 -0500" average="112" minimum="80" maximum="150" unit="count/min"/>
  </Workout>
+ <!-- Other apps: the watch recorded this session too, skipped -->
+ <Workout workoutActivityType="HKWorkoutActivityTypeGolf" duration="240" durationUnit="min" sourceName="18Birdies" startDate="2024-03-04 09:00:00 -0500" endDate="2024-03-04 13:00:00 -0500"/>
  <!-- On or after HAE's first watch workout (2026-12-08): left to HAE -->
  <Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="30" durationUnit="min" sourceName="Test’s Apple Watch" startDate="2026-12-09 07:00:00 -0500" endDate="2026-12-09 07:30:00 -0500">
   <MetadataEntry key="HKIndoorWorkout" value="1"/>

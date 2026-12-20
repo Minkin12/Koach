@@ -163,8 +163,9 @@ final class AppleHealthReader {
 
     /**
      * Reads a {@code <Workout>} and its children (statistics, metadata) up to its closing tag.
-     * Watch workouts and manual entries are kept; third-party apps (Liftosaur, GymLife, Cal AI, 18Birdies,
-     * Nike Run Club) are skipped because the watch recorded the same sessions.
+     * Watch workouts and manual entries are kept. Liftosaur starts its workouts on the watch, so Health lists
+     * them under Liftosaur; they are the watch's (heart rate, energy, effort) and stored as such, like HAE does.
+     * Other apps (GymLife, Cal AI, 18Birdies, Nike Run Club) are skipped: the watch recorded those sessions too.
      */
     private void workout(XMLStreamReader xml, Result result) throws XMLStreamException {
         String activityType = xml.getAttributeValue(null, "workoutActivityType");
@@ -206,7 +207,8 @@ final class AppleHealthReader {
             return;
         }
         String source;
-        if (HaeSources.canonical(sourceName) == DeviceSource.APPLE_WATCH) {
+        DeviceSource device = HaeSources.canonical(sourceName);
+        if (device == DeviceSource.APPLE_WATCH || device == DeviceSource.LIFTOSAUR) {
             source = DeviceSource.APPLE_WATCH.getValue();
         } else if (sourceName != null && normalize(sourceName).equals(MANUAL_ENTRY_SOURCE)) {
             source = DeviceSource.OTHER.getValue();

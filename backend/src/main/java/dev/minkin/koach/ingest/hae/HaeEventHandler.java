@@ -94,11 +94,13 @@ class HaeEventHandler implements RawEventHandler {
 
     // ---------- workouts ----------
 
+    /**
+     * Every workout is stored as the watch's, including the ones Liftosaur starts on the watch (Health lists
+     * those under Liftosaur). Liftosaur's API has the sets but no heart rate, energy or effort; analysis pairs
+     * the two rows by overlapping time.
+     */
     private void handleWorkouts(List<Workout> list) {
         for (Workout w : list) {
-            if (w.source() != null && HaeSources.canonical(w.source().name()) == DeviceSource.LIFTOSAUR) {
-                continue;                                   // Liftosaur's API has the real sets
-            }
             workouts.upsert(new WorkoutRecord(
                     DeviceSource.APPLE_WATCH.getValue(),
                     w.id(),

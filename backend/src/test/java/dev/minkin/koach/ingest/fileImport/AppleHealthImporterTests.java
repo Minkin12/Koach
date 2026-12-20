@@ -112,8 +112,7 @@ class AppleHealthImporterTests extends PostgresIntegrationTest {
                 "BodyMass from myfitnesspal", 1L,
                 "BodyMass from cal_ai", 1L,
                 "SleepAnalysis from iphone", 1L,
-                "Workout from 18Birdies", 1L,
-                "Workout from Liftosaur", 1L));
+                "Workout from 18Birdies", 1L));
     }
 
     @Test
@@ -194,13 +193,19 @@ class AppleHealthImporterTests extends PostgresIntegrationTest {
     }
 
     @Test
+    void workoutsLiftosaurStartedOnTheWatchAreTheWatchs() {
+        assertThat(workouts()).contains(
+                "apple_watch ah:1709676000:TraditionalStrengthTraining 2024-03-05T22:00Z Traditional Strength Training - 250.0 112.0");
+    }
+
+    @Test
     void manualWorkoutsAreKeptAsOther() {
         assertThat(workouts()).contains("other ah:1709510400:Volleyball 2024-03-04T00:00Z Volleyball - - -");
     }
 
     @Test
     void thirdPartyWorkoutsAndWorkoutsFromHaeStartOnAreLeftOut() {
-        assertThat(workouts()).hasSize(5);                  // 3 imported + HAE's and Liftosaur's
+        assertThat(workouts()).hasSize(6);                  // 4 imported + HAE's and Liftosaur's API row
         assertThat(count("SELECT count(*) FROM workout WHERE type = 'Golf' OR external_id LIKE 'ah:%Running'")).isZero();
     }
 
@@ -208,7 +213,7 @@ class AppleHealthImporterTests extends PostgresIntegrationTest {
 
     @Test
     void resultCountsRowsAndRecordsCutoffs() {
-        assertThat(result.rowsImported()).isEqualTo(28);                   // 23 samples + 2 nights + 3 workouts
+        assertThat(result.rowsImported()).isEqualTo(29);                   // 23 samples + 2 nights + 4 workouts
         assertThat(count("SELECT count(*) FROM sample")).isEqualTo(25);    // 23 + HAE's 2
         assertThat(result.details()).extractingByKey("records").isEqualTo(42L);
 
@@ -227,7 +232,7 @@ class AppleHealthImporterTests extends PostgresIntegrationTest {
         // Samples are skipped by the cutoffs; nights and workouts are upserts (same night / same external_id).
         assertThat(count("SELECT count(*) FROM sample")).isEqualTo(25);
         assertThat(nights()).hasSize(3);
-        assertThat(workouts()).hasSize(5);
+        assertThat(workouts()).hasSize(6);
     }
 
     @Test

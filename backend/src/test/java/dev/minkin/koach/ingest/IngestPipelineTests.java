@@ -144,7 +144,7 @@ class IngestPipelineTests extends PostgresIntegrationTest {
         send("workouts", WORKOUTS).andExpect(status().isAccepted());
 
         awaitProcessed(1);
-        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(2);
+        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(3);
     }
 
     @Test
@@ -164,7 +164,7 @@ class IngestPipelineTests extends PostgresIntegrationTest {
                 .as("failed events stay pending for retry")
                 .isEqualTo(1);
         assertThat(count("SELECT attempts FROM raw_event WHERE kind = 'metrics'")).isGreaterThanOrEqualTo(1);
-        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(2);
+        assertThat(count("SELECT count(*) FROM workout")).isEqualTo(3);
         assertThat(count("SELECT count(*) FROM sample")).isZero();
     }
 
